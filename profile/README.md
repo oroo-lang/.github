@@ -6,38 +6,50 @@
 </p>
 
 <p align="center">
-  <b>Every TypeScript library, with types that are always true.</b><br>
-  A new language that compiles to JavaScript and native code.
+  <b>A fast, simple language for software that stays correct.</b><br>
+  One way to write each thing, enforced by the compiler. Types that hold at run time.<br>
+  Native code and JavaScript from one source, with npm libraries used directly.
 </p>
 
 ---
 
 ```ts
-import { Hono } from "hono";
-import { Json } from "core:serial";
+import { nanoid } from "nanoid";
+import { Json } from "std:json";
 
-type Quantity = Int32 where self >= 1 && self <= 100;
+type Quantity = Int where self is 1..=100;
 
-@derive(Decode, Encode)
+@derive(Decodable)
 struct NewOrder
 {
-    item: string;
-    quantity: Quantity;
+    public item: string;
+    public quantity: Quantity;
 }
 
-export function routes(app: Hono): void
+enum Payment
 {
-    app.post("/orders", async (c) =>
+    Card(last4: string),
+    Cash;
+}
+
+fn Describe(payment: Payment): string
+{
+    return match (payment)
     {
-        return match (Json.decode<NewOrder>(await c.req.text()))
-        {
-            Ok(order) => c.json(order, 201),
-            Err(problem) => c.text(`${problem}`, 400),
-        };
-    });
+        Payment.Card(last4) => `card ending in ${last4}`,
+        Payment.Cash => "cash",
+    };
+}
+
+fn PlaceOrder(text: string): Result<string, Json.Invalid>
+{
+    let order = try Json.Decode<NewOrder>(text);
+    return `${nanoid()}: ${order.quantity} × ${order.item}`;
 }
 ```
 
-Hono keeps its own types. Send `quantity: 0` and the route returns `400`.
+- `{ "item": "tea", "quantity": 0 }` stops at `try` with `Json.Invalid`. A bad order never reaches the next line.
+- Add a third `Payment` arm and `Describe` stops building until it handles it.
+- `nanoid` is the npm package, called as it is. No wrapper, no bindings to write.
 
 <p align="center"><sub>In design. No release yet.</sub></p>
