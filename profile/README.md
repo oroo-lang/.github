@@ -13,6 +13,23 @@
 
 ---
 
+`oroo.toml`, the one manifest:
+
+```toml
+[package]
+name = "orders"
+version = "0.1.0"
+edition = 2027
+
+[targets.node]
+host = "node"
+
+[dependencies]
+nanoid = { npm = "^5.0.9" }
+```
+
+`src/orders.oroo`:
+
 ```ts
 import { nanoid } from "nanoid";
 import { Json } from "std:json";
@@ -29,7 +46,7 @@ struct NewOrder
 enum Payment
 {
     Card(last4: string),
-    Cash;
+    Cash,
 }
 
 fn Describe(payment: Payment): string
